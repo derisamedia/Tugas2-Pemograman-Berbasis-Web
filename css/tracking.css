@@ -1,0 +1,302 @@
+:root {
+  --primary-color: #fca311; /* Use UT Yellow/Orange as primary accent for tracking */
+  --primary-hover: #e5940f;
+  --secondary-color: #38bdf8; /* Blue as secondary */
+  --secondary-hover: #0ea5e9;
+  --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  --glass-bg: rgba(30, 41, 59, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 20px 40px 0 rgba(0, 0, 0, 0.35);
+  --text-dark: #f1f5f9;
+  --text-light: #94a3b8;
+  --error-color: #ef4444;
+  --success-color: #10b981;
+}
+
+body {
+  background: var(--bg-gradient);
+  color: var(--text-dark);
+}
+
+/* Navbar overrides */
+.navbar {
+  background: rgba(15, 23, 42, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-brand {
+  color: #38bdf8;
+}
+
+.nav-link {
+  color: #cbd5e1;
+}
+
+.nav-link:hover, .nav-link.active {
+  background: rgba(252, 163, 17, 0.15);
+  color: #fca311;
+}
+
+.dropdown-content {
+  background-color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-content a {
+  color: #cbd5e1;
+}
+
+.dropdown-content a:hover {
+  background-color: rgba(252, 163, 17, 0.1);
+  color: #fca311;
+}
+
+/* Layout structure */
+.tracking-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 992px) {
+  .tracking-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Form and search box */
+.search-panel {
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 2rem;
+}
+
+.search-panel .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.form-control {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f1f5f9;
+  transition: all 0.3s;
+}
+
+.form-control:focus {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #fca311;
+  box-shadow: 0 0 0 3px rgba(252, 163, 17, 0.25);
+  color: #fff;
+}
+
+.form-control option {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+/* Sidebar DO list */
+.do-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 550px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+/* Scrollbar style */
+.do-list-container::-webkit-scrollbar {
+  width: 6px;
+}
+.do-list-container::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.2);
+  border-radius: 4px;
+}
+.do-list-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+.do-list-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.do-card {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.do-card:hover, .do-card.active-card {
+  background: rgba(252, 163, 17, 0.1);
+  border-color: rgba(252, 163, 17, 0.3);
+  transform: translateX(4px);
+}
+
+/* Detail View header */
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.info-item {
+  background: rgba(15, 23, 42, 0.2);
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.info-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 2px;
+}
+
+.info-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+/* Timeline styling overrides */
+.timeline {
+  margin: 1.5rem 0 1.5rem 1.5rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid rgba(252, 163, 17, 0.2);
+}
+
+.timeline-item {
+  margin-bottom: 1.75rem;
+}
+
+.timeline-icon {
+  left: -33px;
+  width: 14px;
+  height: 14px;
+  background: #0f172a;
+  border: 3px solid #fca311;
+  box-shadow: 0 0 0 4px rgba(252, 163, 17, 0.15);
+}
+
+.timeline-item:first-child .timeline-icon {
+  background: #fca311;
+  box-shadow: 0 0 0 6px rgba(252, 163, 17, 0.25);
+}
+
+.timeline-content {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  color: #e2e8f0;
+}
+
+.timeline-date {
+  color: #fca311;
+  font-size: 0.8rem;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 50px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-in-transit {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.status-received {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-pending {
+  background: rgba(252, 163, 17, 0.15);
+  color: #fca311;
+  border: 1px solid rgba(252, 163, 17, 0.2);
+}
+
+/* Modal Form Customization */
+.modal-content {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  color: #f1f5f9;
+  max-width: 550px;
+}
+
+.modal-close {
+  color: #94a3b8;
+}
+
+.error-feedback {
+  color: #f87171;
+  font-size: 0.8rem;
+  margin-top: 0.35rem;
+  display: block;
+  font-weight: 500;
+}
+
+.input-invalid {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Toast overrides */
+.toast {
+  background: #1e293b;
+  color: #f1f5f9;
+  border-left-width: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left-color: var(--error-color);
+}
+
+.toast.success {
+  border-left-color: var(--success-color);
+}
+
+/* Footer styling */
+footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.5rem 0;
+  margin-top: auto;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #64748b;
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tracking Delivery Order SITTA UT - Tugas Praktik 2 Vue.js">
+  <title>Tracking Delivery Order - SITTA UT</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/boxicons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Custom Sleek Dark Mode Overrides -->
+  <link rel="stylesheet" href="css/tracking.css">
+</head>
+<body>
+
+  <div id="app">
+    
+    <!-- Navbar -->
+    <nav class="navbar glass-panel">
+      <a href="index.html" class="navbar-brand">
+        <img src="assets/Logo_Universitas_Terbuka.png" alt="Logo UT" style="width: 35px; height: 35px; margin-right: 10px; object-fit: contain;"> SITTA UT
+      </a>
+      <ul class="navbar-nav">
+        <li><a href="stok.html" class="nav-link">Informasi Bahan Ajar</a></li>
+        <li><a href="tracking.html" class="nav-link active">Tracking Pengiriman</a></li>
+        <li class="dropdown">
+          <a href="#" class="nav-link">Laporan <i class='bx bx-chevron-down'></i></a>
+          <div class="dropdown-content">
+            <a href="#" onclick="alert('Fitur Monitoring Progress DO belum tersedia.')">Monitoring Progress DO Bahan Ajar</a>
+            <a href="#" onclick="alert('Fitur Rekap Bahan Ajar belum tersedia.')">Rekap Bahan Ajar</a>
+          </div>
+        </li>
+        <li><a href="#" class="nav-link" onclick="alert('Fitur Histori Transaksi belum tersedia.')">Histori Transaksi Bahan Ajar</a></li>
+      </ul>
+      <div class="user-profile">
+        <span style="font-weight: 500; font-size: 0.9rem; color: #cbd5e1;">Muhamad Deri Sahertian</span>
+        <div class="avatar" style="font-size: 0.9rem; font-weight: 700;">M</div>
+      </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div class="toast-container">
+      <div class="toast" :class="{ show: toast.show, success: toast.type === 'success' }">
+        <span><i class='bx' :class="toast.type === 'success' ? 'bx-check-circle' : 'bx-error-circle'"></i></span>
+        <span v-text="toast.message"></span>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="container animate-fade-in">
+      <h2>Tracking Delivery Order Bahan Ajar</h2>
+      <p style="margin-bottom: 2rem; color: #94a3b8;">Lacak status pengiriman dan riwayat perjalanan dokumen pemesanan bahan ajar mahasiswa Universitas Terbuka.</p>
+
+      <!-- Search Box Panel -->
+      <div class="search-panel">
+        <div class="form-group">
+          <label for="noDOSearch"><i class="bx bx-search" style="color: #fca311;"></i> Cari Berdasarkan Nomor Delivery Order (DO)</label>
+          <input type="text" id="noDOSearch" class="form-control" v-model="searchQuery" placeholder="Contoh: DO2026-0001" @keyup.enter="searchDO">
+          <span style="color: #f87171; font-size: 0.85rem; display: block; margin-top: 5px;" v-if="searchError" v-text="searchError"></span>
+        </div>
+        <button class="btn btn-secondary" @click="searchDO" style="background-color: #fca311; color: #0f172a; height: 42px; display: flex; align-items: center; gap: 5px;">
+          <i class="bx bx-search-alt"></i> Lacak Kiriman
+        </button>
+      </div>
+
+      <!-- Main Tracking Content Grid -->
+      <div class="tracking-grid">
+        
+        <!-- Left Side: List of Delivery Orders in Database -->
+        <div class="glass-panel" style="padding: 1.5rem; height: fit-content;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 0.75rem;">
+            <h4 style="margin-bottom: 0; color: #cbd5e1;"><i class="bx bx-history" style="color: #fca311;"></i> Daftar Transaksi</h4>
+            <button class="btn btn-primary" @click="openAddModal" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">
+              <i class="bx bx-plus-circle"></i> Input Baru
+            </button>
+          </div>
+
+          <div class="do-list-container">
+            <div v-for="item in trackingList" :key="item.nomorDO" class="do-card" :class="{ 'active-card': activeDONumber === item.nomorDO }" @click="trackDO(item.nomorDO)">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                <span style="font-weight: 700; color: #fca311; font-size: 0.9rem;" v-text="item.nomorDO"></span>
+                <span style="font-size: 0.75rem; padding: 2px 8px; border-radius: 20px; font-weight: 600;" 
+                      :class="{
+                        'status-received': item.status === 'Diterima' || item.status === 'Selesai Antar',
+                        'status-in-transit': item.status === 'Dalam Perjalanan' || item.status === 'Dikirim',
+                        'status-pending': item.status === 'Penerimaan di Loket'
+                      }"
+                      v-text="item.status">
+                </span>
+              </div>
+              <div style="font-size: 0.85rem; color: #cbd5e1; font-weight: 500;" v-text="item.nama"></div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-top: 8px;">
+                <span>NIM: {{ item.nim }}</span>
+                <span>Kirim: {{ item.tanggalKirim }}</span>
+              </div>
+            </div>
+            <div v-if="trackingList.length === 0" style="text-align: center; padding: 2rem; color: #64748b;">
+              Belum ada data transaksi DO.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Tracking Details & Timeline -->
+        <div class="glass-panel" style="padding: 2rem;">
+          
+          <!-- Detailed View (only shown when activeDO is set) -->
+          <div v-if="activeDO">
+            
+            <div class="detail-header">
+              <div>
+                <h3 style="margin-bottom: 5px; color: #fca311;"><i class="bx bx-map-alt"></i> Detail Pelacakan DO</h3>
+                <span style="font-size: 0.9rem; color: #94a3b8;">Nomor DO: <strong>{{ activeDONumber }}</strong></span>
+              </div>
+              <div>
+                <!-- Badge for general status -->
+                <span class="status-badge" 
+                      :class="{
+                        'status-received': activeDO.status === 'Diterima' || activeDO.status === 'Selesai Antar',
+                        'status-in-transit': activeDO.status === 'Dalam Perjalanan' || activeDO.status === 'Dikirim',
+                        'status-pending': activeDO.status === 'Penerimaan di Loket'
+                      }">
+                  <i class="bx" :class="activeDO.status === 'Diterima' || activeDO.status === 'Selesai Antar' ? 'bx-check-circle' : 'bx-loader-circle bx-spin'"></i>
+                  {{ activeDO.status }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Detail Grid Info -->
+            <div class="detail-info-grid">
+              <div class="info-item">
+                <div class="info-label">NIM Mahasiswa</div>
+                <div class="info-value" v-text="activeDO.nim"></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Nama Lengkap</div>
+                <div class="info-value" v-text="activeDO.nama"></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Jasa Ekspedisi</div>
+                <div class="info-value" v-text="activeDO.ekspedisi"></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Tanggal Kirim</div>
+                <div class="info-value" v-text="activeDO.tanggalKirim"></div>
+              </div>
+              <div class="info-item" style="grid-column: span 2;">
+                <div class="info-label">Paket Bahan Ajar</div>
+                <div class="info-value">
+                  {{ activeDO.paket }} - {{ getPaketNama(activeDO.paket) }}
+                  <!-- Display list of books inside the packet directly by lookup -->
+                  <div v-if="paket.find(p => p.kode === activeDO.paket)" style="font-size: 0.8rem; color: #94a3b8; font-weight: normal; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 4px;">
+                    Isi modul buku: <strong style="color: #cbd5e1;">{{ paket.find(p => p.kode === activeDO.paket).isi.join(', ') }}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Total Harga Paket</div>
+                <div class="info-value" style="color: #fca311;" v-text="formatRupiah(activeDO.total)"></div>
+              </div>
+            </div>
+
+            <!-- Timeline of Travel Log -->
+            <h4 style="color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.5rem; margin-top: 1.5rem;">
+              <i class="bx bx-git-commit" style="color: #fca311;"></i> Riwayat Perjalanan
+            </h4>
+            
+            <div class="timeline">
+              <!-- Render timeline using v-for, reversed order to show latest update on top -->
+              <div class="timeline-item animate-fade-in" v-for="(step, sIdx) in [...activeDO.perjalanan].reverse()" :key="step.waktu">
+                <div class="timeline-icon"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date" v-text="step.waktu"></div>
+                  <div style="font-size: 0.9rem; margin-top: 5px; font-weight: 500;" v-text="step.keterangan"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive timeline step addition (Uses Method Property) -->
+            <div style="margin-top: 2rem; background: rgba(15,23,42,0.2); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.04);">
+              <h5 style="color: #cbd5e1; margin-bottom: 0.5rem; font-weight: 600;"><i class="bx bx-plus" style="color: #fca311;"></i> Update Status Perjalanan</h5>
+              <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <input type="text" id="newStepKeterangan" class="form-control" placeholder="Masukkan keterangan log baru (misal: Tiba di Hub daerah)..." @keyup.enter="
+                  if($event.target.value.trim()){
+                    addTrackingStep(activeDONumber, $event.target.value); 
+                    $event.target.value = '';
+                  }
+                ">
+                <button class="btn btn-secondary" style="background-color: #fca311; color: #0f172a; height: 38px; padding: 0 1rem; font-size: 0.85rem;" onclick="
+                  const input = document.getElementById('newStepKeterangan');
+                  if(input.value.trim()){
+                    const app = document.getElementById('app').__vue__;
+                    app.addTrackingStep(app.activeDONumber, input.value);
+                    input.value = '';
+                  }
+                ">
+                  Update
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Empty View when activeDO is null -->
+          <div v-else style="text-align: center; padding: 5rem 2rem; color: #64748b;">
+            <i class="bx bx-map-pin" style="font-size: 4rem; color: #334155; margin-bottom: 1rem;"></i>
+            <h3>Belum Ada DO yang Dilacak</h3>
+            <p style="max-width: 400px; margin: 0.5rem auto 0 auto; font-size: 0.9rem; color: #64748b;">
+              Masukkan nomor DO pada kolom pencarian di atas atau pilih salah satu transaksi dari daftar sebelah kiri untuk melacak detail pengiriman.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Modal Tambah Delivery Order Baru -->
+    <div class="modal-overlay" :class="{ active: isAddModalOpen }">
+      <div class="modal-content glass-panel">
+        <span class="modal-close" @click="closeAddModal">&times;</span>
+        <h3 style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; color: #fca311;">
+          <i class="bx bx-plus-circle" style="vertical-align: middle; margin-right: 5px;"></i> Input Delivery Order Baru
+        </h3>
+        
+        <form @submit.prevent="submitDO" style="margin-top: 1rem;">
+          
+          <!-- Nomor DO (Auto-Generated) -->
+          <div class="form-group">
+            <label for="newNoDO">Nomor DO (Tergenerate Otomatis)</label>
+            <input type="text" id="newNoDO" class="form-control" v-model="newDO.nomorDO" disabled style="background: rgba(15,23,42,0.8); cursor: not-allowed; border-color: rgba(255,255,255,0.05); color: #fca311; font-weight: 700;">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- NIM -->
+            <div class="form-group">
+              <label for="newNIM">NIM Mahasiswa <span style="color: #f87171;">*</span></label>
+              <input type="text" id="newNIM" class="form-control" :class="{ 'input-invalid': errors.nim }" v-model="newDO.nim" placeholder="Contoh: 053561396">
+              <span class="error-feedback" v-if="errors.nim" v-text="errors.nim"></span>
+            </div>
+            
+            <!-- Nama -->
+            <div class="form-group">
+              <label for="newNama">Nama Lengkap Mahasiswa <span style="color: #f87171;">*</span></label>
+              <input type="text" id="newNama" class="form-control" :class="{ 'input-invalid': errors.nama }" v-model="newDO.nama" placeholder="Contoh: Muhamad Deri Sahertian">
+              <span class="error-feedback" v-if="errors.nama" v-text="errors.nama"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Ekspedisi -->
+            <div class="form-group">
+              <label for="newEkspedisi">Jasa Ekspedisi <span style="color: #f87171;">*</span></label>
+              <!-- Displays JNE Regular / Express options -->
+              <select id="newEkspedisi" class="form-control" :class="{ 'input-invalid': errors.ekspedisi }" v-model="newDO.ekspedisi">
+                <option value="">-- Pilih Ekspedisi --</option>
+                <option v-for="item in pengirimanList" :value="item.nama" :key="item.kode" v-text="item.nama"></option>
+              </select>
+              <span class="error-feedback" v-if="errors.ekspedisi" v-text="errors.ekspedisi"></span>
+            </div>
+
+            <!-- Tanggal Kirim -->
+            <div class="form-group">
+              <label for="newTglKirim">Tanggal Kirim <span style="color: #f87171;">*</span></label>
+              <input type="date" id="newTglKirim" class="form-control" :class="{ 'input-invalid': errors.tanggalKirim }" v-model="newDO.tanggalKirim">
+              <span class="error-feedback" v-if="errors.tanggalKirim" v-text="errors.tanggalKirim"></span>
+            </div>
+          </div>
+
+          <!-- Paket Bahan Ajar -->
+          <div class="form-group">
+            <label for="newPaket">Pilih Paket Bahan Ajar <span style="color: #f87171;">*</span></label>
+            <select id="newPaket" class="form-control" :class="{ 'input-invalid': errors.paket }" v-model="newDO.paket">
+              <option value="">-- Pilih Paket --</option>
+              <option v-for="p in paket" :value="p.kode" :key="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+            </select>
+            <span class="error-feedback" v-if="errors.paket" v-text="errors.paket"></span>
+            
+            <!-- Detail Paket (only shows when a package is selected) -->
+            <div v-if="selectedPaketDetails" style="margin-top: 10px; padding: 12px; background: rgba(15, 23, 42, 0.45); border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+              <div style="font-size: 0.85rem; color: #cbd5e1;">
+                <strong>Detail Paket Terpilih:</strong>
+                <div style="margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
+                  <div>Nama Paket: <strong style="color: #fca311;">{{ selectedPaketDetails.nama }}</strong></div>
+                  <div>Modul Buku: <strong style="color: #38bdf8;">{{ selectedPaketDetails.isi.join(', ') }}</strong></div>
+                  <div>Harga Paket: <strong style="color: #10b981;">{{ formatRupiah(selectedPaketDetails.harga) }}</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Harga (Read-Only) -->
+          <div class="form-group">
+            <label>Total Pembayaran</label>
+            <div style="font-size: 1.5rem; font-weight: 800; color: #10b981;" v-text="formatRupiah(newDO.total)"></div>
+          </div>
+
+          <!-- Form Buttons -->
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="button" class="btn btn-secondary" @click="closeAddModal" style="flex: 1;">Batal</button>
+            <button type="submit" class="btn btn-secondary" style="flex: 2; background-color: #fca311; color: #0f172a;">Proses Delivery Order</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        Tugas Praktik 2 Pemrograman Berbasis Web oleh: <strong>Muhamad Deri Sahertian</strong> (NIM: <strong>053561396</strong>)<br>
+        &copy; 2026 Universitas Terbuka. All Rights Reserved.
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Vue 2 CDN and App Script -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  <script src="js/tracking-app.js"></script>
+</body>
+</html>

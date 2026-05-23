@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistem Informasi Tiras dan Transaksi Bahan Ajar (SITTA) Universitas Terbuka - Tugas Praktik 2 Vue.js">
+  <title>SITTA UT - Portal Tugas Praktik 2 Vue.js</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/boxicons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+
+  <div class="portal-container">
+    
+    <!-- Logo UT -->
+    <div class="logo-container">
+      <img src="assets/Logo_Universitas_Terbuka.png" alt="Logo UT" class="logo-img">
+      <h1 style="display: none;">SITTA UT</h1>
+    </div>
+    
+    <!-- Title -->
+    <div class="portal-title">SITTA UNIVERSITAS TERBUKA</div>
+    <div class="portal-subtitle">
+      Aplikasi Sistem Informasi Tiras dan Transaksi Bahan Ajar untuk pemenuhan proses pemesanan dan distribusi bahan ajar di Universitas Terbuka.
+    </div>
+    
+    <!-- Grid Menu -->
+    <div class="portal-grid">
+      
+      <!-- Card Halaman Stok -->
+      <a href="stok.html" class="portal-card portal-card-stok">
+        <div class="card-header-flex">
+          <div class="icon-wrapper stok-icon">
+            <i class="bx bx-package"></i>
+          </div>
+          <h2 class="card-title">Stok Bahan Ajar</h2>
+        </div>
+        <p class="card-description">
+          Kelola ketersediaan bahan ajar di seluruh UT-Daerah. Dilengkapi dengan filter interaktif, dependent options, penanda safety stock, serta fitur edit dan tambah stok.
+        </p>
+        <ul class="feature-list">
+          <li class="feature-item stok-item"><i class="bx bx-check-double"></i> Filter UT-Daerah & Kategori</li>
+          <li class="feature-item stok-item"><i class="bx bx-check-double"></i> Indikator Safety Stock Kritis</li>
+          <li class="feature-item stok-item"><i class="bx bx-check-double"></i> Tambah & Edit Form Validasi</li>
+          <li class="feature-item stok-item"><i class="bx bx-check-double"></i> Sorting & Reset Filter Cepat</li>
+        </ul>
+        <div class="card-action stok-action">
+          Kelola Stok Bahan Ajar <i class="bx bx-right-arrow-alt"></i>
+        </div>
+      </a>
+      
+      <!-- Card Halaman Tracking DO -->
+      <a href="tracking.html" class="portal-card portal-card-tracking">
+        <div class="card-header-flex">
+          <div class="icon-wrapper tracking-icon">
+            <i class="bx bx-map-pin"></i>
+          </div>
+          <h2 class="card-title">Tracking Delivery Order</h2>
+        </div>
+        <p class="card-description">
+          Pantau status pengiriman DO bahan ajar mahasiswa. Dilengkapi dengan generator nomor DO otomatis, penarikan harga paket otomatis, detail isi paket, dan riwayat perjalanan kiriman.
+        </p>
+        <ul class="feature-list">
+          <li class="feature-item tracking-item"><i class="bx bx-check-double"></i> Generator Nomor DO Otomatis</li>
+          <li class="feature-item tracking-item"><i class="bx bx-check-double"></i> Detail Isi Paket Bahan Ajar</li>
+          <li class="feature-item tracking-item"><i class="bx bx-check-double"></i> Lacak Status & Timeline Real-time</li>
+          <li class="feature-item tracking-item"><i class="bx bx-check-double"></i> Auto-Populate Total Harga Paket</li>
+        </ul>
+        <div class="card-action tracking-action">
+          Lacak Pengiriman DO <i class="bx bx-right-arrow-alt"></i>
+        </div>
+      </a>
+      
+    </div>
+    
+    <!-- Footer -->
+    <footer class="portal-footer">
+      <div class="student-info">
+        Tugas Praktik 2 Pemrograman Berbasis Web oleh: <strong>Muhamad Deri Sahertian</strong> (NIM: <strong>053561396</strong>)
+      </div>
+      <div class="copyright">
+        &copy; 2026 Universitas Terbuka. All Rights Reserved.
+      </div>
+    </footer>
+    
+  </div>
+
+</body>
+</html>

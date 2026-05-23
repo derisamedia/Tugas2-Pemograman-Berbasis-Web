@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Informasi Stok Bahan Ajar SITTA UT - Tugas Praktik 2 Vue.js">
+  <title>Stok Bahan Ajar - SITTA UT</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/boxicons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Custom Sleek Dark Mode Overrides -->
+  <link rel="stylesheet" href="css/stok.css">
+</head>
+<body>
+
+  <div id="app">
+    
+    <!-- Navbar -->
+    <nav class="navbar glass-panel">
+      <a href="index.html" class="navbar-brand">
+        <img src="assets/Logo_Universitas_Terbuka.png" alt="Logo UT" style="width: 35px; height: 35px; margin-right: 10px; object-fit: contain;"> SITTA UT
+      </a>
+      <ul class="navbar-nav">
+        <li><a href="stok.html" class="nav-link active">Informasi Bahan Ajar</a></li>
+        <li><a href="tracking.html" class="nav-link">Tracking Pengiriman</a></li>
+        <li class="dropdown">
+          <a href="#" class="nav-link">Laporan <i class='bx bx-chevron-down'></i></a>
+          <div class="dropdown-content">
+            <a href="#" onclick="alert('Fitur Monitoring Progress DO belum tersedia.')">Monitoring Progress DO Bahan Ajar</a>
+            <a href="#" onclick="alert('Fitur Rekap Bahan Ajar belum tersedia.')">Rekap Bahan Ajar</a>
+          </div>
+        </li>
+        <li><a href="#" class="nav-link" onclick="alert('Fitur Histori Transaksi belum tersedia.')">Histori Transaksi Bahan Ajar</a></li>
+      </ul>
+      <div class="user-profile">
+        <span style="font-weight: 500; font-size: 0.9rem; color: #cbd5e1;">Muhamad Deri Sahertian</span>
+        <div class="avatar" style="font-size: 0.9rem; font-weight: 700;">M</div>
+      </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div class="toast-container">
+      <div class="toast" :class="{ show: toast.show, success: toast.type === 'success' }">
+        <span><i class='bx' :class="toast.type === 'success' ? 'bx-check-circle' : 'bx-error-circle'"></i></span>
+        <span v-text="toast.message"></span>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="container animate-fade-in">
+      <h2>Informasi Stok Bahan Ajar</h2>
+      <p style="margin-bottom: 2rem; color: #94a3b8;">Sistem manajemen stok bahan ajar Universitas Terbuka untuk seluruh wilayah UPBJJ.</p>
+
+      <div class="glass-panel" style="padding: 2rem;">
+        
+        <!-- Header Panel with Add Button -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <h3 style="margin-bottom: 0; color: #cbd5e1;"><i class="bx bx-list-ul" style="vertical-align: middle; margin-right: 5px; color: #38bdf8;"></i> Daftar Stok Modul</h3>
+          <button class="btn btn-primary" @click="openAddModal"><i class='bx bx-plus-circle' style="margin-right: 5px; font-size: 1.1rem; vertical-align: middle;"></i> Tambah Stok Baru</button>
+        </div>
+
+        <!-- Filter & Sorting Panel -->
+        <div class="filter-panel">
+          
+          <!-- UT Daerah Filter -->
+          <div class="filter-item">
+            <label for="upbjjFilter"><i class="bx bx-map" style="color: #38bdf8;"></i> UT-Daerah (UPBJJ)</label>
+            <select id="upbjjFilter" class="form-control" v-model="selectedUpbjj">
+              <option value="">-- Semua Wilayah --</option>
+              <option v-for="upbjj in upbjjList" :value="upbjj" :key="upbjj" v-text="upbjj"></option>
+            </select>
+          </div>
+
+          <!-- Kategori Filter (Dependent Option: only shows up when UT-Daerah is selected) -->
+          <div class="filter-item" v-if="selectedUpbjj">
+            <label for="kategoriFilter"><i class="bx bx-category" style="color: #38bdf8;"></i> Kategori Mata Kuliah</label>
+            <select id="kategoriFilter" class="form-control" v-model="selectedKategori">
+              <option value="">-- Semua Kategori --</option>
+              <option v-for="kat in kategoriList" :value="kat" :key="kat" v-text="kat"></option>
+            </select>
+          </div>
+
+          <!-- Reorder Alert Switch -->
+          <div class="filter-item" style="min-width: 220px;">
+            <label class="filter-checkbox">
+              <input type="checkbox" v-model="reorderOnly">
+              <span>Tampilkan Re-order (Stok &le; Safety)</span>
+            </label>
+          </div>
+
+          <!-- Reset Filter Button -->
+          <button class="btn btn-secondary reset-btn" @click="resetFilters">
+            <i class="bx bx-refresh"></i> Reset Filter
+          </button>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" @click="toggleSort('kode')">
+                  Kode MK
+                  <i class="bx sort-icon" :class="sortBy === 'kode' ? (sortOrder === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down') : 'bx-chevrons-up-down'" style="opacity: 0.6;"></i>
+                </th>
+                <th class="sortable" @click="toggleSort('judul')">
+                  Nama Mata Kuliah
+                  <i class="bx sort-icon" :class="sortBy === 'judul' ? (sortOrder === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down') : 'bx-chevrons-up-down'" style="opacity: 0.6;"></i>
+                </th>
+                <th>Kategori</th>
+                <th>UT-Daerah</th>
+                <th>Rak</th>
+                <th class="sortable" @click="toggleSort('qty')">
+                  Jumlah Stok
+                  <i class="bx sort-icon" :class="sortBy === 'qty' ? (sortOrder === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down') : 'bx-chevrons-up-down'" style="opacity: 0.6;"></i>
+                </th>
+                <th>Safety Stock</th>
+                <th class="sortable" @click="toggleSort('harga')">
+                  Harga
+                  <i class="bx sort-icon" :class="sortBy === 'harga' ? (sortOrder === 'asc' ? 'bx-chevron-up' : 'bx-chevron-down') : 'bx-chevrons-up-down'" style="opacity: 0.6;"></i>
+                </th>
+                <th>Status</th>
+                <th>Catatan</th>
+                <th style="text-align: center;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Render list data using v-for -->
+              <tr v-for="(item, index) in filteredStok" :key="item.kode">
+                <td style="font-weight: 600; color: #38bdf8;" v-text="item.kode"></td>
+                <td v-text="item.judul"></td>
+                <td><span class="badge badge-blue" v-text="item.kategori"></span></td>
+                <td v-text="item.upbjj"></td>
+                <td><code style="background: rgba(15,23,42,0.4); padding: 2px 6px; border-radius: 4px;" v-text="item.lokasiRak"></code></td>
+                <td style="font-weight: 700; text-align: right;" v-text="item.qty"></td>
+                <td style="text-align: right; color: #94a3b8;" v-text="item.safety"></td>
+                <td style="text-align: right;" v-text="formatRupiah(item.harga)"></td>
+                <td>
+                  <!-- Dynamic badges based on stock statuses -->
+                  <span class="status-badge" :class="getStockStatus(item).class">
+                    <i class="bx" :class="getStockStatus(item).icon"></i>
+                    {{ getStockStatus(item).label }}
+                  </span>
+                </td>
+                <!-- Must use v-html for catatanHTML since it contains html formatting -->
+                <td v-html="item.catatanHTML"></td>
+                <td>
+                  <div class="actions-cell">
+                    <button class="btn-icon btn-edit" title="Edit Stok" @click="openEditModal(item)">
+                      <i class="bx bx-edit-alt"></i>
+                    </button>
+                    <button class="btn-icon btn-delete" title="Hapus Data" @click="deleteStok(item.kode)">
+                      <i class="bx bx-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <!-- Empty state with v-if -->
+              <tr v-if="filteredStok.length === 0">
+                <td colspan="11" style="text-align: center; padding: 3rem; color: #94a3b8;">
+                  <i class="bx bx-ghost" style="font-size: 2.5rem; margin-bottom: 0.5rem; display: block; color: #64748b;"></i>
+                  Tidak ada data stok bahan ajar yang ditemukan.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Modal Tambah Stok Baru -->
+    <div class="modal-overlay" :class="{ active: isAddModalOpen }">
+      <div class="modal-content glass-panel">
+        <span class="modal-close" @click="closeAddModal">&times;</span>
+        <h3 style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; color: #38bdf8;">
+          <i class="bx bx-plus-circle" style="vertical-align: middle; margin-right: 5px;"></i> Tambah Bahan Ajar Baru
+        </h3>
+        
+        <form @submit.prevent="submitAddStok" style="margin-top: 1rem;">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Kode MK -->
+            <div class="form-group">
+              <label for="newKode">Kode Mata Kuliah <span style="color: #f87171;">*</span></label>
+              <input type="text" id="newKode" class="form-control" :class="{ 'input-invalid': errors.kode }" v-model="newStok.kode" placeholder="Contoh: MKDU4111">
+              <span class="error-feedback" v-if="errors.kode" v-text="errors.kode"></span>
+            </div>
+            
+            <!-- Judul MK -->
+            <div class="form-group">
+              <label for="newJudul">Nama Mata Kuliah <span style="color: #f87171;">*</span></label>
+              <input type="text" id="newJudul" class="form-control" :class="{ 'input-invalid': errors.judul }" v-model="newStok.judul" placeholder="Contoh: Pendidikan Kewarganegaraan">
+              <span class="error-feedback" v-if="errors.judul" v-text="errors.judul"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Kategori MK -->
+            <div class="form-group">
+              <label for="newKategori">Kategori Mata Kuliah <span style="color: #f87171;">*</span></label>
+              <select id="newKategori" class="form-control" :class="{ 'input-invalid': errors.kategori }" v-model="newStok.kategori">
+                <option value="">-- Pilih Kategori --</option>
+                <option v-for="kat in kategoriList" :value="kat" :key="kat" v-text="kat"></option>
+              </select>
+              <span class="error-feedback" v-if="errors.kategori" v-text="errors.kategori"></span>
+            </div>
+            
+            <!-- UT-Daerah -->
+            <div class="form-group">
+              <label for="newUpbjj">UT-Daerah <span style="color: #f87171;">*</span></label>
+              <select id="newUpbjj" class="form-control" :class="{ 'input-invalid': errors.upbjj }" v-model="newStok.upbjj">
+                <option value="">-- Pilih UT-Daerah --</option>
+                <option v-for="upbjj in upbjjList" :value="upbjj" :key="upbjj" v-text="upbjj"></option>
+              </select>
+              <span class="error-feedback" v-if="errors.upbjj" v-text="errors.upbjj"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Lokasi Rak -->
+            <div class="form-group">
+              <label for="newRak">Lokasi Rak <span style="color: #f87171;">*</span></label>
+              <input type="text" id="newRak" class="form-control" :class="{ 'input-invalid': errors.lokasiRak }" v-model="newStok.lokasiRak" placeholder="Contoh: R1-B4">
+              <span class="error-feedback" v-if="errors.lokasiRak" v-text="errors.lokasiRak"></span>
+            </div>
+            
+            <!-- Harga -->
+            <div class="form-group">
+              <label for="newHarga">Harga Satuan (Rp) <span style="color: #f87171;">*</span></label>
+              <input type="number" id="newHarga" class="form-control" :class="{ 'input-invalid': errors.harga }" v-model.number="newStok.harga" placeholder="0">
+              <span class="error-feedback" v-if="errors.harga" v-text="errors.harga"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Jumlah Stok (qty) -->
+            <div class="form-group">
+              <label for="newQty">Stok Tersedia <span style="color: #f87171;">*</span></label>
+              <input type="number" id="newQty" class="form-control" :class="{ 'input-invalid': errors.qty }" v-model.number="newStok.qty" placeholder="0">
+              <span class="error-feedback" v-if="errors.qty" v-text="errors.qty"></span>
+            </div>
+            
+            <!-- Safety Stock -->
+            <div class="form-group">
+              <label for="newSafety">Safety Stock <span style="color: #f87171;">*</span></label>
+              <input type="number" id="newSafety" class="form-control" :class="{ 'input-invalid': errors.safety }" v-model.number="newStok.safety" placeholder="0">
+              <span class="error-feedback" v-if="errors.safety" v-text="errors.safety"></span>
+            </div>
+          </div>
+
+          <!-- Catatan (HTML) -->
+          <div class="form-group">
+            <label for="newCatatan">Catatan Tambahan (HTML diperbolehkan)</label>
+            <input type="text" id="newCatatan" class="form-control" v-model="newStok.catatanHTML" placeholder="Contoh: <strong>Cetak baru</strong> atau <em>Edisi 2</em>">
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="button" class="btn btn-secondary" @click="closeAddModal" style="flex: 1;">Batal</button>
+            <button type="submit" class="btn btn-primary" style="flex: 2;">Simpan Data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Edit Stok -->
+    <div class="modal-overlay" :class="{ active: isEditModalOpen }">
+      <div class="modal-content glass-panel">
+        <span class="modal-close" @click="closeEditModal">&times;</span>
+        <h3 style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; color: #fca311;">
+          <i class="bx bx-edit-alt" style="vertical-align: middle; margin-right: 5px;"></i> Edit Bahan Ajar
+        </h3>
+        
+        <form @submit.prevent="submitEditStok" style="margin-top: 1rem;">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Kode MK (Read-Only) -->
+            <div class="form-group">
+              <label for="editKode">Kode Mata Kuliah</label>
+              <input type="text" id="editKode" class="form-control" v-model="editStok.kode" disabled style="background: rgba(15,23,42,0.8); cursor: not-allowed; border-color: rgba(255,255,255,0.05); color: #64748b;">
+            </div>
+            
+            <!-- Judul MK -->
+            <div class="form-group">
+              <label for="editJudul">Nama Mata Kuliah <span style="color: #f87171;">*</span></label>
+              <input type="text" id="editJudul" class="form-control" :class="{ 'input-invalid': errors.judul }" v-model="editStok.judul">
+              <span class="error-feedback" v-if="errors.judul" v-text="errors.judul"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Kategori MK -->
+            <div class="form-group">
+              <label for="editKategori">Kategori Mata Kuliah <span style="color: #f87171;">*</span></label>
+              <select id="editKategori" class="form-control" :class="{ 'input-invalid': errors.kategori }" v-model="editStok.kategori">
+                <option value="">-- Pilih Kategori --</option>
+                <option v-for="kat in kategoriList" :value="kat" :key="kat" v-text="kat"></option>
+              </select>
+              <span class="error-feedback" v-if="errors.kategori" v-text="errors.kategori"></span>
+            </div>
+            
+            <!-- UT-Daerah -->
+            <div class="form-group">
+              <label for="editUpbjj">UT-Daerah <span style="color: #f87171;">*</span></label>
+              <select id="editUpbjj" class="form-control" :class="{ 'input-invalid': errors.upbjj }" v-model="editStok.upbjj">
+                <option value="">-- Pilih UT-Daerah --</option>
+                <option v-for="upbjj in upbjjList" :value="upbjj" :key="upbjj" v-text="upbjj"></option>
+              </select>
+              <span class="error-feedback" v-if="errors.upbjj" v-text="errors.upbjj"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Lokasi Rak -->
+            <div class="form-group">
+              <label for="editRak">Lokasi Rak <span style="color: #f87171;">*</span></label>
+              <input type="text" id="editRak" class="form-control" :class="{ 'input-invalid': errors.lokasiRak }" v-model="editStok.lokasiRak">
+              <span class="error-feedback" v-if="errors.lokasiRak" v-text="errors.lokasiRak"></span>
+            </div>
+            
+            <!-- Harga -->
+            <div class="form-group">
+              <label for="editHarga">Harga Satuan (Rp) <span style="color: #f87171;">*</span></label>
+              <input type="number" id="editHarga" class="form-control" :class="{ 'input-invalid': errors.harga }" v-model.number="editStok.harga">
+              <span class="error-feedback" v-if="errors.harga" v-text="errors.harga"></span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Jumlah Stok (qty) -->
+            <div class="form-group">
+              <label for="editQty">Stok Tersedia <span style="color: #f87171;">*</span></label>
+              <input type="number" id="editQty" class="form-control" :class="{ 'input-invalid': errors.qty }" v-model.number="editStok.qty">
+              <span class="error-feedback" v-if="errors.qty" v-text="errors.qty"></span>
+            </div>
+            
+            <!-- Safety Stock -->
+            <div class="form-group">
+              <label for="editSafety">Safety Stock <span style="color: #f87171;">*</span></label>
+              <input type="number" id="editSafety" class="form-control" :class="{ 'input-invalid': errors.safety }" v-model.number="editStok.safety">
+              <span class="error-feedback" v-if="errors.safety" v-text="errors.safety"></span>
+            </div>
+          </div>
+
+          <!-- Catatan (HTML) -->
+          <div class="form-group">
+            <label for="editCatatan">Catatan Tambahan (HTML diperbolehkan)</label>
+            <input type="text" id="editCatatan" class="form-control" v-model="editStok.catatanHTML">
+          </div>
+
+          <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="button" class="btn btn-secondary" @click="closeEditModal" style="flex: 1;">Batal</button>
+            <button type="submit" class="btn btn-secondary" style="flex: 2; background-color: #fca311; color: #0f172a;">Perbarui Data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        Tugas Praktik 2 Pemrograman Berbasis Web oleh: <strong>Muhamad Deri Sahertian</strong> (NIM: <strong>053561396</strong>)<br>
+        &copy; 2026 Universitas Terbuka. All Rights Reserved.
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Vue 2 CDN and App Script -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  <script src="js/stok-app.js"></script>
+</body>
+</html>
